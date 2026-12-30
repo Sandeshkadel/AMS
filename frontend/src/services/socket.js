@@ -1,5 +1,7 @@
 import api from './api.js';
 
+export const POLLING_MODE = true;
+
 let socket = null;
 let desktopBridgeReady = false;
 let pollTimer = null;
