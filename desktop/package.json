@@ -1,0 +1,91 @@
+{
+  "name": "@mih/ams-desktop",
+  "version": "0.3.5",
+  "description": "Portless Windows desktop edition of MIH Group AMS.",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "prepare:runtime": "node scripts/prepare-runtime.js",
+    "start": "electron .",
+    "dist:win": "npm run prepare:runtime && electron-builder --win nsis",
+    "test": "node --test test/*.test.js",
+    "check": "node scripts/check-syntax.js && npm test",
+    "dist:linux": "npm run prepare:runtime && electron-builder --linux AppImage deb --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "44.7.0",
+    "electron-builder": "26.15.3"
+  },
+  "engines": {
+    "node": ">=22.12.0 <23"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "exceljs": "^4.4.0",
+    "express": "4.22.3",
+    "socket.io": "4.8.4",
+    "sql.js": "^1.11.0",
+    "ws": "^8.21.3",
+    "zkteco-js": "^1.7.2"
+  },
+  "build": {
+    "appId": "com.mihgroup.ams",
+    "productName": "MIH Group AMS",
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/sql.js/dist/*.wasm"
+    ],
+    "files": [
+      "src/**/*",
+      "runtime/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "AMS-Desktop-Setup-${version}.${ext}",
+      "icon": "build/icon.svg"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MIH Group AMS",
+      "deleteAppDataOnUninstall": false
+    },
+    "compression": "store",
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Office",
+      "icon": "build/icon.svg",
+      "synopsis": "Attendance management for MIH Group",
+      "description": "Desktop attendance management with local SQLite storage and optional biometric device connectivity.",
+      "artifactName": "AMS-Desktop-${version}-linux-${arch}.${ext}"
+    }
+  }
+}

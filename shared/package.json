@@ -1,0 +1,13 @@
+{
+  "name": "@mih/ams-protocol",
+  "version": "1.0.0",
+  "description": "Shared gateway protocol contract for AMS Desktop and Relay.",
+  "private": true,
+  "main": "./gatewayProtocol.js",
+  "exports": {
+    ".": "./gatewayProtocol.js"
+  },
+  "engines": {
+    "node": ">=22.12.0 <23"
+  }
+}

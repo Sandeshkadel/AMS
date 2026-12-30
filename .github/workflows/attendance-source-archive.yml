@@ -1,0 +1,30 @@
+name: Attendance source archive
+
+on:
+  push:
+    branches:
+      - feat/attendance-accuracy-timeline
+
+permissions:
+  contents: read
+
+jobs:
+  source-archive:
+    name: Build source ZIP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out exact feature-branch commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Create source archive
+        run: |
+          git archive --format=zip --prefix=MIH-AMS/ HEAD -o MIH-AMS-source.zip
+          test -s MIH-AMS-source.zip
+      - name: Upload source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: mih-ams-source-${{ github.sha }}
+          path: MIH-AMS-source.zip
+          if-no-files-found: error
+          retention-days: 14

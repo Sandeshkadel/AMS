@@ -1,0 +1,58 @@
+{
+  "name": "@mih/ams-bridge-desktop",
+  "version": "0.1.0",
+  "description": "Windows companion app that connects hosted AMS to office ZKTeco devices.",
+  "private": true,
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build:main": "node scripts/build-main.js",
+    "start": "npm run build:main && electron .",
+    "dist:win": "npm run build:main && electron-builder --win nsis",
+    "check": "node --check src/main.js && node --check src/preload.js && node --check src/renderer/app.js && npm run build:main"
+  },
+  "dependencies": {
+    "ws": "^8.21.3",
+    "zkteco-js": "^1.7.2"
+  },
+  "devDependencies": {
+    "electron": "44.7.0",
+    "electron-builder": "26.15.3",
+    "esbuild": "0.28.2"
+  },
+  "build": {
+    "appId": "com.mihgroup.amsbridge",
+    "productName": "AMS Bridge",
+    "asar": true,
+    "files": [
+      "dist/main.cjs",
+      "src/preload.js",
+      "src/renderer/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "AMS-Bridge-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "AMS Bridge"
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0 <23"
+  }
+}

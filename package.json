@@ -1,0 +1,49 @@
+{
+  "name": "attendance-management-system",
+  "version": "1.0.0",
+  "description": "Professional Attendance Management System with ZKTeco biometric integration",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "start:backend": "cd backend && npm start",
+    "start:frontend": "cd frontend && npm run build && npm run preview",
+    "build": "npm --prefix frontend run build",
+    "test:backend": "npm --prefix backend test",
+    "lint:frontend": "npm --prefix frontend run lint",
+    "check:deps": "node scripts/check-dep-drift.mjs",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "verify": "npm run check:deps && npm run check:boundaries && npm run test:backend && npm --prefix frontend run test:records && npm run lint:frontend && npm run build",
+    "bridge:check": "npm --prefix bridge-desktop run check",
+    "bridge:installer": "npm --prefix bridge-desktop run dist:win",
+    "release:cpanel": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-cpanel-release.ps1 -BuildBridgeInstaller",
+    "release:cpanel:web-only": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-cpanel-release.ps1",
+    "desktop:install": "npm --prefix desktop install",
+    "desktop:check": "npm --prefix desktop run check",
+    "desktop:dev": "npm run build && npm --prefix desktop start",
+    "verify:desktop": "npm run verify && npm run desktop:check",
+    "desktop:installer": "npm --prefix desktop run dist:win",
+    "release:desktop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-desktop-release.ps1",
+    "relay:install": "npm --prefix relay install",
+    "relay:check": "npm --prefix relay run check",
+    "relay:dev": "npm --prefix relay start",
+    "verify:remote": "npm run verify:desktop && npm run relay:check",
+    "verify:all": "npm run verify:remote && npm run bridge:check",
+    "verify:cloud-relay:pilot": "node scripts/verify-cloud-relay-pilot.mjs",
+    "release:bridge": "npm run bridge:installer",
+    "release:web": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-web-release.ps1",
+    "release:relay": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-relay-release.ps1",
+    "linux:installer": "npm --prefix desktop run dist:linux",
+    "release:linux": "node scripts/build-linux-release.mjs",
+    "verify:hosted:windows": "npm run verify:cloudflare:windows",
+    "verify:cloudflare:windows": "node scripts/verify-hosted-windows-dev.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=22.12.0 <23"
+  }
+}

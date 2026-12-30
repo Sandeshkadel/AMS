@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMS Bridge</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">MIH Group</div>
+        <h1>AMS Bridge</h1>
+      </div>
+      <div id="statusPill" class="status-pill idle">
+        <span class="status-dot"></span>
+        <span id="statusText">Idle</span>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" aria-label="AMS Bridge sections">
+      <button class="nav-button active" data-view="home" type="button">Home</button>
+      <button class="nav-button" data-view="device" type="button">Device Test</button>
+      <button class="nav-button" data-view="logs" type="button">Logs</button>
+      <button class="nav-button" data-view="settings" type="button">Settings</button>
+    </nav>
+
+    <section id="view-home" class="view active">
+      <article class="home-card">
+        <div class="status-hero">
+          <div id="heroIcon" class="hero-icon idle">
+            <span class="status-dot large"></span>
+          </div>
+          <div>
+            <p class="kicker">Office bridge</p>
+            <h2 id="heroTitle">Bridge not connected</h2>
+            <p id="heroMessage">Connect this PC to your hosted AMS so it can relay device requests to the office network.</p>
+          </div>
+        </div>
+
+        <div id="statusError" class="notice error hidden"></div>
+
+        <dl class="home-status">
+          <div>
+            <dt>AMS server</dt>
+            <dd id="serverDisplay">Not configured</dd>
+          </div>
+          <div>
+            <dt>Last activity</dt>
+            <dd id="lastActivity">—</dd>
+          </div>
+        </dl>
+
+        <div class="home-actions">
+          <button id="connectButton" class="primary" type="button">Connect</button>
+          <button id="reconnectButton" class="secondary" type="button">Reconnect</button>
+          <button id="disconnectButton" class="ghost" type="button">Disconnect</button>
+        </div>
+
+        <button id="setupShortcut" class="text-button" type="button">
+          Connection settings
+        </button>
+      </article>
+
+      <p class="home-note">
+        Keep AMS Bridge running on this office PC. Remote AMS users can then reach supported biometric devices through this PC without exposing device port 4370 to the internet.
+      </p>
+    </section>
+
+    <section id="view-device" class="view">
+      <div class="section-heading">
+        <div>
+          <p class="kicker">Local diagnostic</p>
+          <h2>Test a biometric device</h2>
+          <p>Checks the device directly from this PC. It does not import attendance or change the device.</p>
+        </div>
+      </div>
+
+      <article class="card">
+        <form id="diagnosticForm" class="diagnostic-form">
+          <label>
+            <span>Device IP</span>
+            <input id="deviceIp" inputmode="decimal" placeholder="192.168.1.201" required />
+          </label>
+          <label class="port-field">
+            <span>Port</span>
+            <input id="devicePort" type="number" min="1" max="65535" value="4370" required />
+          </label>
+          <button id="testDeviceButton" class="primary" type="submit">Test Device</button>
+        </form>
+
+        <div id="diagnosticResult" class="diagnostic-result muted">
+          Enter the device IP and select Test Device.
+        </div>
+      </article>
+    </section>
+
+    <section id="view-logs" class="view">
+      <div class="section-heading row">
+        <div>
+          <p class="kicker">Diagnostics</p>
+          <h2>Bridge activity</h2>
+          <p>Useful when troubleshooting. Secrets are redacted.</p>
+        </div>
+        <div class="button-row compact">
+          <button id="openLogsButton" class="secondary" type="button">Open Folder</button>
+          <button id="clearLogsButton" class="ghost" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div id="logs" class="log-view" aria-live="polite"></div>
+    </section>
+
+    <section id="view-settings" class="view">
+      <div class="section-heading">
+        <div>
+          <p class="kicker">Setup</p>
+          <h2>Connection settings</h2>
+          <p>Configure once. AMS Bridge can reconnect automatically and start with Windows.</p>
+        </div>
+      </div>
+
+      <article class="card settings-card">
+        <form id="settingsForm" class="form-stack">
+          <label>
+            <span>AMS server</span>
+            <input id="serverUrl" type="url" placeholder="https://ams.example.com" autocomplete="off" required />
+          </label>
+
+          <label>
+            <span>Bridge key</span>
+            <input id="bridgeKey" type="password" minlength="24" placeholder="Enter bridge key" autocomplete="off" />
+            <small id="keyHint">Required on first setup. Saved using Windows protected storage.</small>
+          </label>
+
+          <div class="checks">
+            <label class="check-row">
+              <input id="autoConnect" type="checkbox" checked />
+              <span>Connect automatically when the app starts</span>
+            </label>
+            <label class="check-row">
+              <input id="startWithWindows" type="checkbox" />
+              <span>Start AMS Bridge with Windows</span>
+            </label>
+            <label class="check-row">
+              <input id="minimizeToTray" type="checkbox" checked />
+              <span>Keep running in the system tray when closed</span>
+            </label>
+          </div>
+
+          <div class="settings-actions">
+            <button class="primary" type="submit">Save &amp; Connect</button>
+          </div>
+        </form>
+      </article>
+    </section>
+
+    <footer>
+      AMS Bridge stores no attendance database on this PC.
+    </footer>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

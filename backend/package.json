@@ -1,0 +1,37 @@
+{
+  "name": "attendance-backend",
+  "version": "1.0.0",
+  "description": "Backend API for MIH Group Pvt Ltd Attendance Management System",
+  "main": "src/server.js",
+  "exports": {
+    ".": "./src/server.js",
+    "./api-router": "./src/routes/apiRouter.js",
+    "./desktop-api": "./src/services/desktopApi.js",
+    "./bridge-runtime": "./src/services/device/bridgeRuntime.js",
+    "./remote-commands": "./src/services/device/remoteCommandService.js",
+    "./attendance-export": "./src/services/device/attendanceExportService.js"
+  },
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test",
+    "bridge": "node src/bridgeAgent.js",
+    "auth:reset-password": "node src/scripts/resetAuthPassword.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "exceljs": "^4.4.0",
+    "express": "4.22.3",
+    "socket.io": "4.8.4",
+    "sql.js": "^1.11.0",
+    "ws": "^8.21.3",
+    "zkteco-js": "^1.7.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  },
+  "engines": {
+    "node": ">=22.12.0 <23"
+  }
+}

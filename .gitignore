@@ -1,0 +1,32 @@
+node_modules/
+.env
+dist/
+build/
+*.log
+.DS_Store
+Thumbs.db
+backend/data/
+*.db
+*.db-shm
+*.db-wal
+.env.bridge
+
+*.db.bak
+*.db.tmp
+
+# AMS Bridge desktop build artifacts
+bridge-desktop/release/
+bridge-desktop/dist/
+
+
+# AMS Desktop build artifacts
+desktop/release/
+desktop/runtime/
+
+# Local Gateway / relay runtime state
+desktop/.devdata/
+relay/data/
+.local/
+
+# AMS local database writer ownership marker
+*.writer.lock

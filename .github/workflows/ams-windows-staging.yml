@@ -1,0 +1,90 @@
+name: AMS Windows Desktop Staging
+
+on:
+  push:
+    branches: ["feature/ams-cloud-relay"]
+    paths:
+      - ".github/workflows/ams-windows-staging.yml"
+      - "desktop/**"
+      - "backend/**"
+      - "frontend/**"
+      - "relay/**"
+      - "shared/**"
+      - "scripts/build-desktop-release.ps1"
+      - "package.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ams-windows-staging-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-installer:
+    if: github.ref == 'refs/heads/feature/ams-cloud-relay'
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - name: Checkout staging branch
+        uses: actions/checkout@v4
+
+      - name: Use supported Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+            desktop/package-lock.json
+            relay/package-lock.json
+
+      - name: Install lockfile dependencies
+        shell: pwsh
+        run: |
+          npm ci --prefix backend
+          if ($LASTEXITCODE -ne 0) { throw 'Backend dependencies failed' }
+          npm ci --prefix frontend
+          if ($LASTEXITCODE -ne 0) { throw 'Frontend dependencies failed' }
+          npm ci --prefix desktop
+          if ($LASTEXITCODE -ne 0) { throw 'Desktop dependencies failed' }
+          npm ci --prefix relay
+          if ($LASTEXITCODE -ne 0) { throw 'Relay dependencies failed' }
+
+      - name: Verify backend, frontend, Desktop and hosted relay
+        shell: pwsh
+        run: |
+          npm run verify:remote
+          if ($LASTEXITCODE -ne 0) { throw 'AMS software gate failed' }
+
+      - name: Build Windows installer with bundled runtime
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-desktop-release.ps1 -SkipVerify
+          if ($LASTEXITCODE -ne 0) { throw 'AMS Windows installer build failed' }
+
+      - name: Collect installer and SHA-256 manifest
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/windows-staging | Out-Null
+          Copy-Item desktop/release/AMS-Desktop-Setup-*.exe dist/windows-staging/
+          Copy-Item "$env:USERPROFILE\Documents\AMS-Releases\*.manifest.json" dist/windows-staging/
+          $installers = @(Get-ChildItem dist/windows-staging/AMS-Desktop-Setup-*.exe -ErrorAction Stop)
+          if ($installers.Count -eq 0) { throw 'Windows installer not found' }
+          $manifests = @(Get-ChildItem dist/windows-staging/*.manifest.json -ErrorAction Stop)
+          if ($manifests.Count -eq 0) { throw 'Windows installer checksum manifest not found' }
+          $manifest = Get-Content $manifests[0].FullName -Raw | ConvertFrom-Json
+          $built = Join-Path 'dist/windows-staging' $manifest.installer
+          if (-not (Test-Path $built)) { throw 'Manifest does not match generated installer' }
+          $digest = (Get-FileHash -Path $built -Algorithm SHA256).Hash
+          if ($digest -ne $manifest.sha256) { throw 'Installer SHA-256 does not match release manifest' }
+
+      - name: Upload staging artifact (no GitHub Release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ams-windows-staging-${{ github.sha }}
+          path: dist/windows-staging/
+          if-no-files-found: error
+          retention-days: 7
